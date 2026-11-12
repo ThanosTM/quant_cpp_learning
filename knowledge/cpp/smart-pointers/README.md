@@ -1,7 +1,7 @@
 # 智能指针与所有权（Smart Pointers & Ownership）
 
 > 模块: cpp ｜ 状态: expanded ｜ 深度: L2 ｜ 创建: 2026-09-02 ｜ 更新: 2026-09-02
-> 依据: HFT 题库 Q10、JD「现代 C++」（[research/03](../../research/03-tech-stack-map.md)）；九坤面经考点（[interview/experiences/001](../../interview/experiences/001-quant-interview-notes.md)）
+> 依据: HFT 题库 Q10、JD「现代 C++」（[research/03](../../../research/03-tech-stack-map.md)）；九坤面经考点（[interview/experiences/001](../../../interview/experiences/001-quant-interview-notes.md)）
 
 ## 1. 一句话定位
 
@@ -86,7 +86,7 @@ shared_ptr<T>（两个指针）          控制块（堆上一块管理结构）
 
 - `make_shared` 优于 `shared_ptr(new T)` 不仅是分配次数：对象与控制块同缓存行附近，首次解引用更少 miss。
 
-- 引用计数递减发生在析构路径上——用对象池 + 显式生命周期管理（返回裸指针观察）是 HFT 中更常见的取舍（联动 low-latency/memory-pool/，规划中）。
+- 引用计数递减发生在析构路径上——用对象池 + 显式生命周期管理（返回裸指针观察）是 HFT 中更常见的取舍（联动 [内存池与热路径分配规避](../../low-latency/memory-pool/README.md)，已展开）。
 
 ## 5. Example 说明
 
@@ -132,5 +132,5 @@ g++ -std=c++20 -O2 -Wall example.cpp -o example && ./example
 
 - [quantt Q10 Smart pointers](https://www.quantt.co.uk/resources/cpp-quant-interview-questions)（核实日期 2026-09-02）
 
-- 关联面经：[interview/experiences/001](../../interview/experiences/001-quant-interview-notes.md)（九坤「智能指针线程安全性」已并入本文 §4.5）
+- 关联面经：[interview/experiences/001](../../../interview/experiences/001-quant-interview-notes.md)（九坤「智能指针线程安全性」已并入本文 §4.5）
 

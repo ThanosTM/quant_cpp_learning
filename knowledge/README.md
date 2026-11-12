@@ -8,7 +8,7 @@
 | 模块 | 定位 | 知识点数（已展开/规划） |
 |---|---|---|
 | [cpp](cpp/README.md) | C++ 语言与现代特性 | 11 / 11 |
-| [low-latency](low-latency/README.md) | 低延迟系统编程 | 1 / 9 |
+| [low-latency](low-latency/README.md) | 低延迟系统编程 | 9 / 9 |
 | [network](network/README.md) | 计算机网络 | 0 / 8 |
 | [os](os/README.md) | 操作系统 | 2 / 8 |
 | [arch](arch/README.md) | 计算机体系结构 | 5 / 7 |
@@ -32,7 +32,15 @@
 | [lambdas lambda 捕获与闭包](cpp/lambdas/README.md) | cpp | expanded | L2 | 0 | 2026-11-09 |
 | [allocators 分配器与内存池](cpp/allocators/README.md) | cpp | expanded | L2 | 1 | 2026-11-12 |
 | [modern-cpp 现代 C++ 版本演进（14/17/20/23/26）](cpp/modern-cpp/README.md) | cpp | expanded | L2 | 0 | 2026-11-04 |
-| [false-sharing 伪共享](low-latency/false-sharing/README.md) | low-latency | expanded | L2 | 2 | 2026-09-02 |
+| [false-sharing 伪共享](low-latency/false-sharing/README.md) | low-latency | expanded | L2 | 2 | 2026-11-13 |
+| [memory-ordering 内存序与原子操作](low-latency/memory-ordering/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [lock-free-structures 无锁结构：SPSC 队列、CAS 与 ABA](low-latency/lock-free-structures/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [cache-friendly-layout 缓存友好数据布局](low-latency/cache-friendly-layout/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [branch-and-inline 分支提示、内联与热路径代码布局](low-latency/branch-and-inline/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [memory-pool 内存池与热路径分配规避](low-latency/memory-pool/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [latency-measurement 延迟测量：计时、直方图与尾延迟](low-latency/latency-measurement/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
+| [kernel-bypass 内核旁路与网卡调优](low-latency/kernel-bypass/README.md) | low-latency | expanded | L2 | 4 | 2026-11-13 |
+| [numa-awareness NUMA 感知](low-latency/numa-awareness/README.md) | low-latency | expanded | L2 | 4 | 2026-11-13 |
 | [context-switch-affinity 上下文切换、调度与 CPU 亲和性](os/context-switch-affinity/README.md) | os | expanded | L2 | 2 | 2026-11-03 |
 | [virtual-memory-tlb 虚拟内存：页表、TLB 与缺页中断](os/virtual-memory-tlb/README.md) | os | expanded | L2 | 2 | 2026-11-03 |
 | [timing-counters 计时与计数器](arch/timing-counters/README.md) | arch | expanded | L2 | 4 | 2026-11-03 |

@@ -1,7 +1,7 @@
 # 伪共享与缓存行对齐（False Sharing & Cache Line Alignment）
 
-> 模块: low-latency ｜ 状态: expanded ｜ 深度: L2 ｜ 创建: 2026-09-02 ｜ 更新: 2026-09-02
-> 依据: HFT 题库 Q2；JD 明确点名「缓存行对齐」（[research/03](../../research/03-tech-stack-map.md)）
+> 模块: low-latency ｜ 状态: expanded ｜ 深度: L2 ｜ 创建: 2026-09-02 ｜ 更新: 2026-11-13
+> 依据: HFT 题库 Q2；JD 明确点名「缓存行对齐」（[research/03](../../../research/03-tech-stack-map.md)）
 
 ## 1. 一句话定位
 
@@ -10,12 +10,12 @@
 ## 2. 为什么面试官爱问
 
 - 一句话就能筛人："两个线程各写各的计数器，为什么比单线程还慢？"——答案只有懂缓存一致性的人能给出。
-- 修复手段（`alignas(64)`）极简单，但**为什么 64、为什么多核会退化、MESI 怎么工作**需要体系结构功底，是低延迟轮的经典区分题（[research/04](../../research/04-interview-landscape.md)）。
+- 修复手段（`alignas(64)`）极简单，但**为什么 64、为什么多核会退化、MESI 怎么工作**需要体系结构功底，是低延迟轮的经典区分题（[research/04](../../../research/04-interview-landscape.md)）。
 
 ## 3. 前置知识
 
-- 缓存层次结构（arch/cache-hierarchy-mesi/，规划中）
-- `std::atomic` 基础（low-latency/memory-ordering/，规划中）
+- [缓存层次结构、局部性与 MESI](../../arch/cache-hierarchy-mesi/README.md)（已展开）：缓存行粒度与一致性协议详解。
+- [内存序与原子操作](../memory-ordering/README.md)（已展开）：`std::atomic` 与 release/acquire 基础。
 
 ## 4. 核心讲解
 
@@ -89,4 +89,4 @@ g++ -std=c++20 -O2 -Wall example.cpp -o example && ./example
 
 - [quantt Q2 False sharing](https://www.quantt.co.uk/resources/cpp-quant-interview-questions)（核实日期 2026-09-02）
 - cppreference: [alignas](https://en.cppreference.com/w/cpp/language/alignas) / [hardware interference sizes](https://en.cppreference.com/w/cpp/thread/hardware_destructive_interference_size)
-- 后续展开联动：`arch/cache-hierarchy-mesi/`（MESI 详解）、`low-latency/lock-free-structures/`（SPSC 中 alignas 的实战）
+- 已展开联动：[cache-hierarchy-mesi](../../arch/cache-hierarchy-mesi/README.md)（MESI 详解）、[lock-free-structures](../lock-free-structures/README.md)（SPSC 队列中 `alignas` 的实战）、[cache-friendly-layout](../cache-friendly-layout/README.md)（行利用率视角）。

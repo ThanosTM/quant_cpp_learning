@@ -1,7 +1,7 @@
 # 计时与计数器：rdtsc / clock_gettime / 性能计数器
 
 > 模块: arch ｜ 状态: expanded ｜ 深度: L2 ｜ 创建: 2026-11-03 ｜ 更新: 2026-11-03
-> 依据: JD 低延迟/高性能要求；arch 主线第 0 站（测量地基）；与 [low-latency/latency-measurement](../../low-latency/README.md)（规划中）、[os/syscall-vdso](../../os/README.md)（规划中）交叉。
+> 依据: JD 低延迟/高性能要求；arch 主线第 0 站（测量地基）；与 [low-latency/latency-measurement](../../low-latency/latency-measurement/README.md)（已展开）、[os/syscall-vdso](../../os/README.md)（规划中）交叉。
 
 ## 1. 一句话定位
 
@@ -11,7 +11,7 @@
 
 - 低延迟岗位的区分度题：能把 `rdtsc` / `clock_gettime` / `steady_clock` 的**单位、分辨率、开销、适用场景**说清楚的人很少，多数人只会调 API。
 - 现象题极多：「为什么你的微基准测出 0 ns 或 41.7 ns？」「为什么加一条 `lfence` 结果就变了？」「多核上为什么两个核的 TSC 对不上？」——答案都在时钟源与测量方法本身。
-- 与 [`low-latency/latency-measurement`](../../low-latency/README.md)（规划中，rdtsc/直方图/尾延迟）、[`os/syscall-vdso`](../../os/README.md)（规划中，`clock_gettime` 为什么不进内核）直接互链，是后续所有性能实验的前置。
+- 与 [`low-latency/latency-measurement`](../../low-latency/latency-measurement/README.md)（已展开，rdtsc/直方图/尾延迟）、[`os/syscall-vdso`](../../os/README.md)（规划中，`clock_gettime` 为什么不进内核）直接互链，是后续所有性能实验的前置。
 
 ## 3. 前置知识
 

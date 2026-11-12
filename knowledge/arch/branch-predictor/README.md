@@ -1,7 +1,7 @@
 # 分支预测与预测失败惩罚
 
 > 模块: arch ｜ 状态: expanded ｜ 深度: L2 ｜ 创建: 2026-11-04 ｜ 更新: 2026-11-04
-> 依据: JD 点名「分支预测」；arch 主线第 2 站（P0）；与 [low-latency/branch-and-inline](../../low-latency/README.md)（规划中）交叉。
+> 依据: JD 点名「分支预测」；arch 主线第 2 站（P0）；与 [low-latency/branch-and-inline](../../low-latency/branch-and-inline/README.md)（已展开）交叉。
 
 ## 1. 一句话定位
 
@@ -12,7 +12,7 @@ CPU 在前端取指时不知道条件分支走哪边，只能**预测**；预测
 - 现象极其经典：同一段条件求和代码，数据排好序就快一个数量级；面试官用它区分「知道 branch predictor 这个词」和「知道它预测什么、失败花多少代价、怎么写 branchless」。
 - 与低延迟岗位直接相关：订单簿、风控、撮合热路径里到处都是数据相关的条件分支；把不可预测分支改成无分支写法，是常见的微秒级优化。
 - 与流水线、乱序执行直接相连：预测失败惩罚本质上取决于前端深度与恢复机制，下一站 [pipeline-superscalar](../pipeline-superscalar/README.md) 会展开。
-- 与 [low-latency/branch-and-inline](../../low-latency/README.md)（规划中，`[[likely]]`/内联权衡）是同一主题的工程侧。
+- 与 [low-latency/branch-and-inline](../../low-latency/branch-and-inline/README.md)（已展开，`[[likely]]`/内联权衡）是同一主题的工程侧。
 
 ## 3. 前置知识
 

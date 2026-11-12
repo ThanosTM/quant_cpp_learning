@@ -2,6 +2,34 @@
 
 格式参照 Keep a Changelog，版本号主观递增；日期格式 `YYYY-MM-DD`。
 
+## \[0.17.0] - 2026-11-13
+
+### 新增
+
+- 补齐 `knowledge/low-latency/` 剩余 8 个知识点（planned → expanded，L2），模块达到 **9 / 9**：
+
+  - `knowledge/low-latency/memory-ordering`：三层重排与数据竞争 UB、六种内存序分层、release-acquire 发布订阅、seq_cst 单一全序、fence、x86-TSO vs ARM 弱序、CAS 失败序、coherence ≠ consistency。`example.cpp` 四实验，本机实测：MP litmus relaxed 3 次 38/188/11 次异常、release/seq_cst 恒 0；SB litmus acq_rel 中位 56232 次 `0,0`、seq_cst 恒 0；发布订阅 2000 轮零失败；`fetch_add` 1/2/4 线程 relaxed 1.99/4.51/13.12 ns/op、acq_rel 3.96/14.35/26.46、seq_cst 4.02/14.85/27.78；`atomic<Big(32B)>::is_lock_free()=0`。
+  - `knowledge/low-latency/lock-free-structures`：lock-free / wait-free / obstruction-free 严格区分、SPSC 环形队列（2 的幂掩码、head/tail `alignas(128)`、release/acquire）、CAS 与 ABA、内存回收难题、何时该用 mutex。`example.cpp` 四实验，实测：200 万条零丢失/乱序/损坏、checksum 一致；SPSC 30.23 ns/消息 vs mutex 42.00 ns（3 次含 0.85x 反转，如实记录）；CAS 循环 15.77 vs `fetch_add` 10.19 ns/op；tagged pointer 正确检出 ABA。
+  - `knowledge/low-latency/cache-friendly-layout`：缓存行搬运粒度、AoS vs SoA、字段重排与 padding、热冷拆分、指针追逐、与 SIMD 的关系、AoS 反胜边界。`example.cpp` 四实验（7 档工作集 × 3 次中位数）：扫 price 的 `AoS/SoA` 从 0.992x（32 KiB）升到 2.987x（128 MiB）；乱序 48B vs 降序 32B、行利用率 12.5%→100%；热冷拆分 1.559x、纯 SoA 1.685x、乱序指针 1.720x；读全字段时紧凑 AoS 快 1.150x，撑胖后 SoA 快 1.5x（胜负反转）。
+  - `knowledge/low-latency/branch-and-inline`：编译期布局提示 vs 硬件预测器、内联收益与 I-cache 代价、`inline` 的 ODR 语义、LTO/PGO、cold 路径分离、汇编核对方法。`example.cpp` 四实验，实测：`[[likely]]` 1.041x（噪声内无收益）、`[[unlikely]]` 标在 50/50 分支 **10.042x 负收益**；小函数内联 6.835x；冷逻辑内联 3 次 1.128/0.943/0.932（方向不稳定，按质量门槛保留并解释）；cold 函数地址差约 2376 B（仅作布局线索）。
+  - `knowledge/low-latency/memory-pool`：`new/delete` 的成本结构与 p999 尾刺、固定容量对象池（free-list + placement new + 显式析构）、bump/pmr/slab 对比、对齐与生命周期坑、什么时候不该用池。`example.cpp` 四实验，实测：吞吐 `new/delete` 134.0 / 固定池 5.2 / bump 3.9 ns/op，p999 52708 / 708 / 708 ns、≥10µs 尾刺 392/1/0（**含注入声明**：每 512 次注入 1 MiB 大消息以复现机制，不冒充常态 malloc）；首次触页 239.2 vs 已驻留 6.6 ns/点（38.5x）；ctor/dtor 2000/2000、live=0、无泄漏。
+  - `knowledge/low-latency/latency-measurement`：分位数定义与样本量、尾延迟来源、HDR/对数桶直方图、单次包围 vs 批次放大与减法扣除、coordinated omission、生产埋点。`example.cpp` 四实验，实测：mean 6089.4 ns vs p50 1100 / p999 500180（`p999/p50=454.7x`）；640 桶 2560 B vs 精确排序 1.6 MB（625x），分位误差 0.25%~2.18%；单次包围 42 ns 全是时钟开销 vs 批次 0.8942 ns/次（空循环被折叠，如实说明）；closed-loop p99 199 µs vs open-loop 9901 µs（49.8x，离散事件模拟，已标注）。
+  - `knowledge/low-latency/kernel-bypass`：收包内核路径逐段成本、DPDK / Onload / AF_XDP / PACKET_MMAP / RDMA 定位、`SO_BUSY_POLL` / RSS / IRQ 亲和性、忙轮询代价、什么时候不该旁路。`example.cpp` 四实验，实测：阻塞 recv p50 2.54 µs / p99 6.63 µs / CPU 54.25%，非阻塞忙轮询 1.04 / 4.00 µs / 99.83%；共享内存 + release/acquire polling 0.04 / 0.08 µs（约 60.5x）；最小系统调用 125.41 ns、write+read 往返 455.66 ns；socket 选项探测。DPDK/onload/AF_XDP 等 Linux-only 特性为条件编译占位，明确标注「本机未验证」。
+  - `knowledge/low-latency/numa-awareness`：NUMA 由来、本地/远程量级（标为典型服务器文献参考，**非本机实测**）、first-touch、绑核与绑内存四种组合、自动 NUMA balancing、网卡节点对齐、Apple Silicon UMA 事实。`example.cpp` 四实验，实测：环境探测 NUMA 节点数 0、L1d 64 KiB / L2 4 MiB / 页 16 KiB；指针追逐 1.23→122.80 ns/access（L1/L2/主存台阶，非远程延迟）；first-touch 示意 3 次 1.01x/0.76x/1.22x 方向不稳定，如实声明「示意而非 NUMA 结论」；伪共享隔离 5.32x。
+
+- 8 个 `example.cpp` 全部用 `g++ -std=c++20 -O2 -Wall` 编译运行通过、**0 警告**；多版本共用同一业务计算并校验 checksum 一致；warmup + 程序内多次取中位数 + 整体 3 次取中位数；每篇至少保留一个无收益/负收益配置并解释微架构或方法学原因。
+- 8 份 `followups.md` 自查问题闭环清单（每篇 5-8 条，含「待查证」项与下一步），9 篇 README §7 共 40 条追问落盘。
+
+### 更新
+
+- `knowledge/low-latency/README.md`：9 个知识点状态 planned → expanded、目录列改为链接；新增「低延迟主线（建议学习顺序）」9 站表（每站含实测锚点）与「本机实验环境注意」（128B 行 / UMA 无 NUMA / 无绑核 / 无 PMU / 无 DPDK / 3 次中位数 / 质量门槛）。
+- `knowledge/README.md`：low-latency 进度 1/9 → 9/9；学习进度表新增 8 行（expanded、L2、追问 4-5 条、2026-11-13）。
+- 根 `README.md`：low-latency 已展开计数 1 → 9，并列出全部知识点。
+- 联动修正 **19 处**过期的「规划中」标注（`arch/branch-predictor`、`arch/cache-hierarchy-mesi`、`arch/timing-counters`、`cpp/smart-pointers`、`os/context-switch-affinity` 及本模块 4 篇 README/followups），并把指向模块索引的链接改为指向具体知识点；仍为 planned 的 `os/syscall-vdso`、`network/*` 保持原样。
+- `knowledge/low-latency/false-sharing/README.md`：修正 2 处历史断链（`../../research/` → `../../../research/`）、把「规划中」前置知识改为已展开互链、更新日期。
+- 另修 `cpp/move-semantics`、`cpp/smart-pointers` 共 5 处历史相对链接层级错误。
+- 验收：9 篇 README 均保留模板八节、状态 expanded / 深度 L2；全仓 703 个相对链接扫描，非代码块断链仅剩指向 `planned` 目录的规划占位（network 8 处、arch/prefetch 2 处）。
+
 ## \[0.16.1] - 2026-11-12
 
 ### 文档

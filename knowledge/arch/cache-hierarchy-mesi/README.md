@@ -12,7 +12,7 @@
 - 现象题密度最高：矩阵行优先 vs 列优先、有序数组 vs 链表、两个线程各写各的计数器却更慢、`alignas` 到底该写 64 还是 128。
 - 一句话就能分层：只会说「缓存快」的人会答「因为 cache 命中」；懂的人能说出 **line 粒度、局部性、MESI 状态、所有权转移、TLB** 的完整链路。
 - 与低延迟岗位直接相关：订单簿/行情数据的布局、无锁队列的 head/tail padding、热字段分离、per-thread 计数器，全部建立在这一站。
-- 后续 [`false-sharing`](../../low-latency/false-sharing/README.md) 已展开现象，本站补机制；[`cache-friendly-layout`](../../low-latency/README.md)（规划中）会用这里的结论做数据布局。
+- 后续 [`false-sharing`](../../low-latency/false-sharing/README.md) 已展开现象，本站补机制；[`cache-friendly-layout`](../../low-latency/cache-friendly-layout/README.md)（已展开）会用这里的结论做数据布局。
 
 ## 3. 前置知识
 
@@ -105,7 +105,7 @@
 
 - 行优先 1.49 ms，列优先 15.26 ms，约 **10.2x**。
 - 列优先每次只用 8B，却要搬 128B：**16 倍带宽放大**；步长 16 KB 还会持续打 TLB。
-- 修复手段：循环交换（loop interchange）、分块（tiling/blocking，让子块塞进 L1/L2）、数据结构从 AoS 改 SoA（见 [low-latency/cache-friendly-layout](../../low-latency/README.md)，规划中）。
+- 修复手段：循环交换（loop interchange）、分块（tiling/blocking，让子块塞进 L1/L2）、数据结构从 AoS 改 SoA（见 [low-latency/cache-friendly-layout](../../low-latency/cache-friendly-layout/README.md)，已展开）。
 
 ### 4.3 MESI：读共享没事，写共享要命
 
@@ -181,7 +181,7 @@ snoop（其它核的请求，本核如何反应）：
 - **相联度（associativity)**：直接映射（1-way）容易冲突 miss；组相联把地址映射到 set，组内用 LRU/伪 LRU 替换。矩阵列优先的 16 KB 步长还可能造成 set 冲突。
 - **冲突 miss vs 容量 miss**：工作集没超过容量但映射到同一 set，叫冲突 miss；超过容量才是容量 miss。
 - **写分配/写直达**：现代 CPU 多为 write-back + write-allocate；写 miss 先读整行。流式写可用非临时存储（NT store）绕过缓存，但属于进阶优化。
-- **store buffer**：写不是立刻全局可见；这引出内存序问题（[low-latency/memory-ordering](../../low-latency/README.md)，规划中）。
+- **store buffer**：写不是立刻全局可见；这引出内存序问题（[low-latency/memory-ordering](../../low-latency/memory-ordering/README.md)，已展开）。
 - **MOESI**：部分 AMD/ARM 实现多一个 O（Owned）态，允许一个核持有脏行同时其它核共享，减少写回。
 
 ### 4.5 量化交易场景映射

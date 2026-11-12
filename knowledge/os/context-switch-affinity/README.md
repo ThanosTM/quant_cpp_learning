@@ -18,7 +18,7 @@
 - 进程 / 线程 / 协程基础（`process-thread-coroutine`，规划中）
 - 虚拟内存与 TLB（`virtual-memory-tlb`，规划中）
 - 缓存层次与一致性（`arch/cache-hierarchy-mesi`，规划中）
-- 原子操作与内存序（`low-latency/memory-ordering`，规划中）
+- 原子操作与内存序（[low-latency/memory-ordering](../../low-latency/memory-ordering/README.md)，已展开）
 
 > 本文可独立阅读：涉及的前置概念会在正文就地解释；深入机制再跳转对应知识点。
 
