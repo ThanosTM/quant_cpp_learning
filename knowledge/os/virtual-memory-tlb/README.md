@@ -15,9 +15,10 @@
 
 ## 3. 前置知识
 
-- 进程 / 线程与地址空间（`process-thread-coroutine`，规划中）
-- 缓存层次与一致性（`arch/cache-hierarchy-mesi`，规划中）
+- 进程 / 线程与地址空间（[process-thread-coroutine](../process-thread-coroutine/README.md)，已展开）
+- 缓存层次与一致性（[arch/cache-hierarchy-mesi](../../arch/cache-hierarchy-mesi/README.md)，已展开）
 - 上下文切换与 CPU 亲和性（[context-switch-affinity](../context-switch-affinity/README.md)，已展开）
+- 内存分配器与 page cache（[memory-allocator](../memory-allocator/README.md)、[file-io-page-cache](../file-io-page-cache/README.md)，均已展开）
 
 ## 4. 核心讲解
 
@@ -120,7 +121,7 @@ perf stat -e page-faults -p <pid> -- sleep 1
    - macOS 没有 Linux THP 那套机制，基础页本身就是 16 KB。
 4. **内存池 / 预留容量**：所有热路径对象（订单簿、行情缓冲、SPSC 队列）在启动时一次分配；`std::vector` 用 `reserve()` 固定容量，禁止在热路径 `push_back` 触发扩容。
 5. **避免 `fork` / `mmap` / `munmap` / `mprotect`**：这些操作会复制页表或触发 TLB shootdown；交易进程应在启动时完成地址空间布局，之后不再改映射。
-6. **NUMA 本地化**：匿名页在首次触达的 NUMA 节点分配；跨节点访问延迟更高（后续 `low-latency/numa-awareness` 展开）。
+6. **NUMA 本地化**：匿名页在首次触达的 NUMA 节点分配；跨节点访问延迟更高（见 [low-latency/numa-awareness](../../low-latency/numa-awareness/README.md)，已展开）。
 7. **稳态验收**：预热后跑一段空转/回放，确认 `minflt`、`majflt` 增量为 0；把“交易时段出现 major fault”当成事故告警。
 
 **反向思考**：大页不是无条件更快——它会增加内部碎片、分配延迟和内存占用，THP 的合并/压缩还可能引入卡顿；`mlockall` 过量会撞上 `RLIMIT_MEMLOCK` 导致后续分配失败。**先测量，再决定用哪一层手段。**

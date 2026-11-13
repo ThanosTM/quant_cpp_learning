@@ -2,6 +2,30 @@
 
 格式参照 Keep a Changelog，版本号主观递增；日期格式 `YYYY-MM-DD`。
 
+## \[0.18.0] - 2026-11-13
+
+### 新增
+
+- 补齐 `knowledge/os/` 剩余 6 个知识点（planned → expanded，L2），os 模块达到 **8 / 8**：
+
+  - `knowledge/os/process-thread-coroutine`：三层执行流抽象与 `clone(CLONE_*)` 标志、创建/切换成本分层、fork 与 COW（页表复制 / PTE 置只读 / minor fault）、`vfork`/`posix_spawn`、多线程 fork 危险、C++20 stackless 协程与选型反模式。`example.cpp` 四实验，本机 3 次中位数：`fork+wait` 528.2 µs vs `std::thread` 16.5 µs vs 协程 39.9 ns；线程 ping-pong 4.75 µs vs 协程 resume 2.8 ns（**1708x**）；COW 写入 6477 µs vs 只读 2461 µs（2.6x）；**COW 的 `minflt` 读写同为 3072，macOS 口径无区分度，如实保留并改用耗时举证**；generator 4.6x / `std::function` 3.3x 为纯累加场景**负收益**。
+  - `knowledge/os/memory-allocator`：malloc 分层（brk/mmap）、glibc ptmalloc 的 arena / chunk / bins / tcache / `M_MMAP_THRESHOLD`、tcmalloc 与 jemalloc 三级缓存对比、内外碎片、多线程竞争与 p99 尖刺、池化与替换分配器的反向思考。`example.cpp` 四实验，实测：1 B→16 B（碎片 15）、24 B→32 B；1K/128K/1M/8M 首触页 minflt `0/8/64/512`；1/2/4/8 线程 23.3/72.4/34.8/64.8 ns/op，`rel_to_1` **1.00/3.11/1.52/2.76 不单调**（逐次列出 r1/r2/r3）；对象池 0.9 ns/op（0.04x）；`posix_memalign(128)` 27.0 ns/op（1.20x **负收益**）；`memset_zero` 3 次 1.08/0.97/1.03 无稳定收益。本机是 **libmalloc**，tcmalloc/jemalloc/glibc 数字一律未测。
+  - `knowledge/os/syscall-vdso`：syscall 完整陷入/返回路径与成本拆解（KPTI、Spectre 缓解、记账、缓存/TLB 冷启动）、vDSO 的共享只读数据页与用户态 `__vdso_*`、macOS commpage / `mach_absolute_time` / `CNTVCT_EL0` 对照、测量陷阱（`getpid()` 缓存、空循环折叠）、批处理摊薄与反向思考。`example.cpp` 四实验，实测阶梯：空函数 0.4 → `clock_gettime` 21.2 → `gettimeofday` 10.9 → `fcntl(F_GETFD)` 124.5 → `write+read` 440.1 ns/op；重复换算 timebase 15.23x、强制真 syscall 231.69x **负收益**；`writev` 摊薄 **53.81x**（3515.7 → 65.6 ns/条）；4 MiB 缓存扰动 3 次 `-2866.0 / +5373.4 / +2386.4 ns` **方向不稳定，带符号如实记录**，明确「既不能断言不污染缓存，也不能断言污染多少」。
+  - `knowledge/os/interrupt-irq-affinity`：硬中断上半部 / 下半部、softirq / tasklet / workqueue 对比、`ksoftirqd` 与 softirq budget、NAPI 中断转轮询、中断合并对 p50 与 p99 的相反作用、RSS/RPS/RFS/irqbalance/隔离核、观测手段与反向思考。`example.cpp` 四实验，实测：收包 p50 3.1 / p99 8.6 / p999 18.3 / max 59.5 µs；**信号与忙等噪声注入出现 ratio < 1 的反直觉结果（中位数 `sigalrm_max_ratio` 0.871），逐格列出三次原值并解释「信号 ≠ 硬中断，只是异步抢占代理」**；`batch_good` 54.3 ns/条 vs 过度自旋攒批 `batch_spin` 133.9 ns/条（2.44x **负收益**）、排队 p99 8.2 vs 3.0 µs；非自愿切换计数 962901。
+  - `knowledge/os/kernel-preemption-rt`：四档抢占模型、PREEMPT_RT 的 rt-mutex / PI / 中断线程化、抖动源分层表（调度 / 临界区 / 中断 / tick / 缺页 / C-state / DVFS / SMT / P-E 核）、cyclictest 与 coordinated omission、隔离配方与反向思考。`example.cpp` 四实验，实测：`nanosleep` p99 2141.1 µs、`sleep_until` p99 2953.8 µs、自旋 p99 0.0 µs 但 **CPU 99.9%**；信号注入 Δp99 +1.8 µs 稳定推高，`yield_hint` 单轮 1025.2 µs 毫秒级尖刺（**善意调优负收益**）；`noise_busy`/`membw` 反转轮数 3 次不一致；`cold_trend` 3 次均 `OBSERVED_SLOWDOWN`，但醒目标注**只是「空闲后冷启动」间接代理，不得说成 C-state 退出或 DVFS 延迟**；`flagged_configs` 3 次 2/2/4。
+  - `knowledge/os/file-io-page-cache`：`write()` 到 page cache 的完整路径与脏页回写、durability 阶梯（`write` < `fdatasync` < `fsync` < macOS `F_FULLFSYNC`）、预读与缓存污染、mmap vs pread 的收益边界、低延迟异步日志、常见误区与平台限制。`example.cpp` 四实验，实测：`write_plain` 8643.3 ns/笔 → 每笔 `fsync` 46675.0（5.40x）→ 每笔 `F_FULLFSYNC` **2729562.5 ns（315.8x，主负收益）** → 攒批 11691.8（1.35x，相对每笔 F_FULLFSYNC 摊薄 233.5x）；热读 / 绕缓存 / 重开 14015.8 / 15617.9 / 16712.5 MB/s（仅差 1.19x，**macOS 缓存绕不干净，只作机制示意**）；`pread` 355.2 vs `mmap` 4.3 ns/op（82.6x，不作普遍结论）；`mmap_minflt_inc` 恒 0（macOS `getrusage` 口径，标待查证）；`lseek_write` 3 次方向翻转，不写成稳定负收益。
+
+- 6 个 `example.cpp` 全部用 `g++ -std=c++20 -O2 -Wall` 编译运行通过、**0 警告**；为避免并行基准互相污染，**串行**跑完 18 次（每个 3 次）且退出码全为 0；每个实验 `warmup + 程序内 5 次取中位数`，整体再取 3 次中位数；固定迭代 + 超时兜底 + 校验和一致性断言；每篇至少保留一个负收益 / 无收益配置并解释原因；Linux-only 分支用 `#if defined(__linux__)` 占位并明确打印「本机 macOS 不可用、未验证」；原始输出落 `/tmp/os_bench_<slug>_r{1,2,3}.txt`，不入库。
+- 6 份 `followups.md` 自查闭环清单（每篇 5-8 条，含「待查证」项与下一步），6 篇 README §7 共 **36 条**追问落盘；各篇 §5 实测小节按 3 次中位数回填，含 3 次范围、非数值项一致性与方向稳定性说明。
+
+### 更新
+
+- `knowledge/os/README.md`：6 个知识点状态 planned → expanded、目录列改为链接；「低延迟主线」8 站全部标记已展开并新增「本机实测锚点」列（逐站给出 3 次中位数）；新增「本机实验环境注意（2026-11-13 基准口径）」：硬件/编译器、编译与测量门槛、7 类平台缺口对照表、诚实口径与反直觉结果保留清单；领域交叉链接改指向具体知识点。
+- `knowledge/README.md`：os 模块进度 2/8 → **8/8**；学习进度表新增 6 行（expanded、L2、追问 6 条、2026-11-13），旧 2 行更新日期同步为 2026-11-13。
+- 根 `README.md`：os 已展开计数 2 → 8 并列出全部知识点，「规划 6」改为「详见」。
+- 联动修正 **7 处**过期的「规划中」标注：`os/context-switch-affinity` §3 三处（process-thread-coroutine / virtual-memory-tlb / cache-hierarchy-mesi 改为具体互链）、`os/virtual-memory-tlb` §3 两处 + §4.4「后续 numa-awareness 展开」，`os/syscall-vdso` §4.7 表格与 §8 两处「file-io-page-cache 规划中」改为已展开；并在 `virtual-memory-tlb` §3 补 memory-allocator / file-io-page-cache 互链。`interrupt-irq-affinity` 中指向 network 模块的「规划中」标注属实，保留。
+- 验收：6 篇 README 均保留模板八节、状态 expanded / 深度 L2、§5 占位符清零；全仓非代码块相对链接扫描，断链仅剩 10 处已知规划占位（network 8 处、arch/prefetch 2 处），**新增 os 知识点 0 断链**。
+
 ## \[0.17.0] - 2026-11-13
 
 ### 新增

@@ -10,7 +10,7 @@
 | [cpp](cpp/README.md) | C++ 语言与现代特性 | 11 / 11 |
 | [low-latency](low-latency/README.md) | 低延迟系统编程 | 9 / 9 |
 | [network](network/README.md) | 计算机网络 | 0 / 8 |
-| [os](os/README.md) | 操作系统 | 2 / 8 |
+| [os](os/README.md) | 操作系统 | 8 / 8 |
 | [arch](arch/README.md) | 计算机体系结构 | 5 / 7 |
 | [brainteaser](brainteaser/README.md) | 智力题与概率题 | 0 / 8 |
 
@@ -41,8 +41,14 @@
 | [latency-measurement 延迟测量：计时、直方图与尾延迟](low-latency/latency-measurement/README.md) | low-latency | expanded | L2 | 5 | 2026-11-13 |
 | [kernel-bypass 内核旁路与网卡调优](low-latency/kernel-bypass/README.md) | low-latency | expanded | L2 | 4 | 2026-11-13 |
 | [numa-awareness NUMA 感知](low-latency/numa-awareness/README.md) | low-latency | expanded | L2 | 4 | 2026-11-13 |
-| [context-switch-affinity 上下文切换、调度与 CPU 亲和性](os/context-switch-affinity/README.md) | os | expanded | L2 | 2 | 2026-11-03 |
-| [virtual-memory-tlb 虚拟内存：页表、TLB 与缺页中断](os/virtual-memory-tlb/README.md) | os | expanded | L2 | 2 | 2026-11-03 |
+| [context-switch-affinity 上下文切换、调度与 CPU 亲和性](os/context-switch-affinity/README.md) | os | expanded | L2 | 2 | 2026-11-13 |
+| [virtual-memory-tlb 虚拟内存：页表、TLB 与缺页中断](os/virtual-memory-tlb/README.md) | os | expanded | L2 | 2 | 2026-11-13 |
+| [process-thread-coroutine 进程 / 线程 / 协程与 fork 写时复制](os/process-thread-coroutine/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
+| [memory-allocator 内存分配器：malloc 底层与 glibc / tcmalloc / jemalloc](os/memory-allocator/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
+| [syscall-vdso 系统调用路径、用户态/内核态切换与 vDSO](os/syscall-vdso/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
+| [interrupt-irq-affinity 中断、软中断与收包路径（IRQ affinity / NAPI）](os/interrupt-irq-affinity/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
+| [kernel-preemption-rt 内核抢占、PREEMPT_RT 与抖动源（C-state / 频率）](os/kernel-preemption-rt/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
+| [file-io-page-cache 文件 IO 与 page cache（write / fsync / mmap）](os/file-io-page-cache/README.md) | os | expanded | L2 | 6 | 2026-11-13 |
 | [timing-counters 计时与计数器](arch/timing-counters/README.md) | arch | expanded | L2 | 4 | 2026-11-03 |
 | [cache-hierarchy-mesi 缓存层次、局部性与 MESI](arch/cache-hierarchy-mesi/README.md) | arch | expanded | L2 | 5 | 2026-11-04 |
 | [branch-predictor 分支预测与预测失败惩罚](arch/branch-predictor/README.md) | arch | expanded | L2 | 4 | 2026-11-04 |

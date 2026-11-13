@@ -53,7 +53,7 @@
 | cpp（C++ 与新特性） | 11（move-semantics、smart-pointers、object-model、stl-containers、raii-exception-safety、const-and-keywords、templates-crtp、constexpr、lambdas、allocators、modern-cpp） | 0 | 详见 [knowledge/cpp/README.md](knowledge/cpp/README.md) |
 | low-latency（低延迟） | 9（全部展开：false-sharing、memory-ordering、lock-free-structures、cache-friendly-layout、branch-and-inline、memory-pool、latency-measurement、kernel-bypass、numa-awareness） | 0 | 详见 [knowledge/low-latency/README.md](knowledge/low-latency/README.md) |
 | network（网络） | 0 | 0 | 详见 [knowledge/network/README.md](knowledge/network/README.md) |
-| os（操作系统） | 2（context-switch-affinity、virtual-memory-tlb） | 0 | 6（规划，详见 [knowledge/os/README.md](knowledge/os/README.md)） |
+| os（操作系统） | 8（全部展开：context-switch-affinity、virtual-memory-tlb、process-thread-coroutine、memory-allocator、syscall-vdso、interrupt-irq-affinity、kernel-preemption-rt、file-io-page-cache） | 0 | 详见 [knowledge/os/README.md](knowledge/os/README.md) |
 | arch（体系结构） | 5（timing-counters、cache-hierarchy-mesi、branch-predictor、pipeline-superscalar、simd） | 0 | 详见 [knowledge/arch/README.md](knowledge/arch/README.md) |
 | brainteaser（智力/概率） | 0 | 0 | 详见 [knowledge/brainteaser/README.md](knowledge/brainteaser/README.md) |
 
